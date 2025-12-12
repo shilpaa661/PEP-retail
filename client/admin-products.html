@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Products - PEP Retail Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail Admin</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="admin.html">Dashboard</a></li>
+        <li><a href="admin-products.html" class="active">Products</a></li>
+        <li><a href="admin-orders.html">Orders</a></li>
+        <li><a href="admin-customers.html">Customers</a></li>
+        <li><a href="index.html">Storefront</a></li>
+        <li id="admin-auth-nav">
+          <a href="#" id="admin-logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Products Management -->
+  <section class="admin-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Manage Products</h2>
+        <button id="add-product-btn" class="btn btn-primary">Add New Product</button>
+      </div>
+
+      <!-- Products Table -->
+      <div class="table-container">
+        <table id="products-table" class="admin-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="products-table-body">
+            <!-- Products will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div id="products-pagination" class="pagination"></div>
+    </div>
+  </section>
+
+  <!-- Product Modal -->
+  <div id="product-modal" class="modal">
+    <div class="modal-content modal-large">
+      <span class="close">&times;</span>
+      <h2 id="product-modal-title">Add New Product</h2>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-name">Product Name *</label>
+            <input type="text" id="product-name" required>
+          </div>
+          <div class="form-group">
+            <label for="product-sku">SKU *</label>
+            <input type="text" id="product-sku" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="product-description">Description *</label>
+          <textarea id="product-description" rows="3" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-category">Category *</label>
+            <select id="product-category" required>
+              <option value="">Select Category</option>
+              <optgroup label="Vehicles">
+                <option value="Sedans">Sedans</option>
+                <option value="SUVs">SUVs</option>
+                <option value="Trucks">Trucks</option>
+                <option value="Sports Cars">Sports Cars</option>
+                <option value="Electric Vehicles">Electric Vehicles</option>
+                <option value="Luxury Cars">Luxury Cars</option>
+              </optgroup>
+              <optgroup label="Spare Parts & Accessories">
+                <option value="Engine Parts & Performance">Engine Parts & Performance</option>
+                <option value="Tyres & Wheels">Tyres & Wheels</option>
+                <option value="Electronics & Audio">Electronics & Audio</option>
+                <option value="Interior Parts & Accessories">Interior Parts & Accessories</option>
+                <option value="Exterior Parts & Accessories">Exterior Parts & Accessories</option>
+                <option value="Brakes & Suspension">Brakes & Suspension</option>
+                <option value="Oils & Fluids">Oils & Fluids</option>
+                <option value="Batteries & Electrical">Batteries & Electrical</option>
+                <option value="Filters & Belts">Filters & Belts</option>
+                <option value="Maintenance & Tools">Maintenance & Tools</option>
+                <option value="Other">Other</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="product-brand">Brand</label>
+            <input type="text" id="product-brand">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="product-price">Price *</label>
+            <input type="number" id="product-price" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="product-compare-price">Compare at Price</label>
+            <input type="number" id="product-compare-price" step="0.01">
+          </div>
+          <div class="form-group">
+            <label for="product-stock">Stock *</label>
+            <input type="number" id="product-stock" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="product-active">
+              Active
+            </label>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="product-featured">
+              Featured
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="product-tags">Tags (comma-separated)</label>
+          <input type="text" id="product-tags" placeholder="wireless, bluetooth, headphones">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Product</button>
+          <button type="button" class="btn btn-secondary" id="cancel-product-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-products.js"></script>
+</body>
+</html>

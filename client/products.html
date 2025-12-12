@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Vehicles & Accessories - PEP Auto Retail</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/chatbot-widget.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html" class="active">Products</a></li>
+        <li><a href="cart.html">Cart <span id="cart-count" class="badge">0</span></a></li>
+        <li><a href="orders.html">My Orders</a></li>
+        <li id="auth-nav">
+          <a href="login.html">Login</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Products Section -->
+  <section class="products-section">
+    <div class="container">
+      <div class="products-layout">
+        <!-- Filters Sidebar -->
+        <aside class="filters-sidebar">
+          <h3>Filters</h3>
+          
+          <div class="filter-group">
+            <label for="search">Search</label>
+            <input type="text" id="search" placeholder="Search products...">
+          </div>
+
+          <div class="filter-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="minPrice">Min Price</label>
+            <input type="number" id="minPrice" placeholder="0">
+          </div>
+
+          <div class="filter-group">
+            <label for="maxPrice">Max Price</label>
+            <input type="number" id="maxPrice" placeholder="1000">
+          </div>
+
+          <div class="filter-group">
+            <label for="sortBy">Sort By</label>
+            <select id="sortBy">
+              <option value="createdAt-desc">Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A-Z</option>
+            </select>
+          </div>
+
+          <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+          <button id="reset-filters" class="btn btn-secondary">Reset</button>
+        </aside>
+
+        <!-- Products Grid -->
+        <div class="products-main">
+          <div class="products-header">
+            <h2>Products</h2>
+            <div id="products-count"></div>
+          </div>
+          <div id="products-grid" class="products-grid">
+            <!-- Products will be loaded here -->
+          </div>
+          <div id="pagination" class="pagination">
+            <!-- Pagination will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/chatbot-widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - PEP Retail</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .checkout-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+    }
+
+    .checkout-form {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-section {
+      margin-bottom: 2rem;
+    }
+
+    .form-section h3 {
+      margin-bottom: 1rem;
+      color: #2c3e50;
+      border-bottom: 2px solid #3498db;
+      padding-bottom: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .order-summary {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+    }
+
+    .order-summary h3 {
+      margin-bottom: 1rem;
+      color: #2c3e50;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .cart-item img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .cart-item-details {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .cart-item-price {
+      color: #3498db;
+      font-weight: 600;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      padding: 0.5rem 0;
+    }
+
+    .summary-row.total {
+      border-top: 2px solid #3498db;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #2c3e50;
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    .place-order-btn {
+      width: 100%;
+      padding: 1rem;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    .place-order-btn:hover {
+      background: #2980b9;
+    }
+
+    .place-order-btn:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 768px) {
+      .checkout-container {
+        grid-template-columns: 1fr;
+      }
+
+      .order-summary {
+        position: static;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .error-message {
+      background: #e74c3c;
+      color: white;
+      padding: 1rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo">PEP Retail</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html">Cart</a></li>
+        <li><a href="orders.html">My Orders</a></li>
+        <li><a href="chatbot.html">Support</a></li>
+        <li><a href="#" onclick="auth.logout()">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="checkout-container">
+    <div class="checkout-form">
+      <h2>Checkout</h2>
+      
+      <div class="error-message" id="error-message"></div>
+
+      <form id="checkout-form">
+        <!-- Shipping Address -->
+        <div class="form-section">
+          <h3>Shipping Address</h3>
+          <div class="form-group">
+            <label for="shipping-street">Street Address *</label>
+            <input type="text" id="shipping-street" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="shipping-city">City *</label>
+              <input type="text" id="shipping-city" required>
+            </div>
+            <div class="form-group">
+              <label for="shipping-state">State *</label>
+              <input type="text" id="shipping-state" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="shipping-zip">ZIP Code *</label>
+              <input type="text" id="shipping-zip" required>
+            </div>
+            <div class="form-group">
+              <label for="shipping-country">Country *</label>
+              <input type="text" id="shipping-country" value="India" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-section">
+          <h3>Payment Method</h3>
+          <div class="form-group">
+            <label for="payment-method">Select Payment Method *</label>
+            <select id="payment-method" required onchange="toggleCardFields()">
+              <option value="">-- Select Payment Method --</option>
+              <option value="cash_on_delivery">Cash on Delivery</option>
+              <option value="credit_card">Credit Card</option>
+              <option value="debit_card">Debit Card</option>
+              <option value="paypal">PayPal</option>
+            </select>
+          </div>
+
+          <!-- Card Payment Fields (hidden by default) -->
+          <div id="card-fields" style="display: none;">
+            <!-- Test Card Info Banner -->
+            <div style="background: #e3f2fd; border: 1px solid #2196f3; border-radius: 4px; padding: 1rem; margin-bottom: 1rem;">
+              <h4 style="margin: 0 0 0.5rem 0; color: #1976d2; font-size: 0.95rem;">
+                🧪 Test Card Details (Development Mode)
+              </h4>
+              <div style="font-size: 0.85rem; color: #555; line-height: 1.6;">
+                <strong>Card Number:</strong> 4532 0151 1283 0366 (Visa)<br>
+                <strong>Expiry Date:</strong> 12/25<br>
+                <strong>CVV:</strong> 123<br>
+                <strong>Cardholder:</strong> Any name
+              </div>
+              <div style="margin-top: 0.5rem; padding: 0.5rem; background: #fff3cd; border-radius: 3px; font-size: 0.8rem; color: #856404;">
+                ⚠️ <strong>Note:</strong> Mock payment processor active. 95% success rate for testing.
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="card-holder">Cardholder Name *</label>
+              <input type="text" id="card-holder" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="card-number">Card Number *</label>
+              <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" 
+                     oninput="formatCardNumber(this)">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="card-expiry">Expiry Date *</label>
+                <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" 
+                       oninput="formatExpiry(this)">
+              </div>
+              <div class="form-group">
+                <label for="card-cvv">CVV *</label>
+                <input type="text" id="card-cvv" placeholder="123" maxlength="4" 
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Notes -->
+        <div class="form-section">
+          <h3>Order Notes (Optional)</h3>
+          <div class="form-group">
+            <label for="order-notes">Special instructions for your order</label>
+            <textarea id="order-notes" rows="3" placeholder="e.g., delivery instructions"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      
+      <div id="cart-items-summary"></div>
+      
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span id="cart-subtotal">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Tax (10%):</span>
+        <span id="cart-tax">₹0</span>
+      </div>
+      <div class="summary-row">
+        <span>Shipping:</span>
+        <span id="cart-shipping">FREE</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total:</span>
+        <span id="cart-total">₹0</span>
+      </div>
+
+      <button type="button" class="place-order-btn" onclick="handleCheckout()">
+        Place Order
+      </button>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+  <script>
+    // Check authentication
+    if (!auth.isLoggedIn()) {
+      alert('Please login to checkout');
+      window.location.href = 'login.html';
+    }
+
+    // Load and render cart
+    function renderCartSummary() {
+      const items = cart.getItems();
+      const container = document.getElementById('cart-items-summary');
+      
+      if (items.length === 0) {
+        container.innerHTML = '<p>Your cart is empty</p>';
+        document.querySelector('.place-order-btn').disabled = true;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="cart-item">
+          <img src="${item.images && item.images[0] || 'https://via.placeholder.com/60'}" alt="${item.name}">
+          <div class="cart-item-details">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">₹${item.price.toLocaleString('en-IN')} × ${item.quantity}</div>
+          </div>
+        </div>
+      `).join('');
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const subtotal = cart.getSubtotal();
+      const tax = cart.getTax();
+      const shipping = cart.getShipping();
+      const total = cart.getTotal();
+      
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('cart-tax').textContent = `₹${tax.toLocaleString('en-IN')}`;
+      document.getElementById('cart-shipping').textContent = shipping === 0 ? 'FREE' : `₹${shipping.toLocaleString('en-IN')}`;
+      document.getElementById('cart-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+    }
+
+    function toggleCardFields() {
+      const paymentMethod = document.getElementById('payment-method').value;
+      const cardFields = document.getElementById('card-fields');
+      const isCardPayment = paymentMethod === 'credit_card' || paymentMethod === 'debit_card';
+      
+      console.log('toggleCardFields called:', paymentMethod, 'isCardPayment:', isCardPayment);
+      
+      if (cardFields) {
+        cardFields.style.display = isCardPayment ? 'block' : 'none';
+        console.log('Card fields display set to:', cardFields.style.display);
+      } else {
+        console.error('card-fields element not found!');
+      }
+      
+      // Update required attribute
+      const cardInputs = cardFields.querySelectorAll('input');
+      cardInputs.forEach(input => {
+        input.required = isCardPayment;
+        if (!isCardPayment) {
+          input.value = '';
+        }
+      });
+    }
+
+    function formatCardNumber(input) {
+      let value = input.value.replace(/\s/g, '');
+      value = value.replace(/[^0-9]/g, '');
+      let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+      input.value = formattedValue;
+    }
+
+    function formatExpiry(input) {
+      let value = input.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+      }
+      input.value = value;
+    }
+
+    async function handleCheckout() {
+      const form = document.getElementById('checkout-form');
+      
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const items = cart.getItems();
+      if (items.length === 0) {
+        showError('Your cart is empty');
+        return;
+      }
+
+      const paymentMethod = document.getElementById('payment-method').value;
+
+      const orderData = {
+        items: items.map(item => ({
+          productId: item.productId,
+          quantity: item.quantity
+        })),
+        shippingAddress: {
+          street: document.getElementById('shipping-street').value,
+          city: document.getElementById('shipping-city').value,
+          state: document.getElementById('shipping-state').value,
+          zipCode: document.getElementById('shipping-zip').value,
+          country: document.getElementById('shipping-country').value
+        },
+        paymentMethod,
+        notes: document.getElementById('order-notes').value
+      };
+
+      // Add card details if paying by card
+      if (paymentMethod === 'credit_card' || paymentMethod === 'debit_card') {
+        orderData.paymentData = {
+          cardHolder: document.getElementById('card-holder').value,
+          cardNumber: document.getElementById('card-number').value.replace(/\s/g, ''),
+          cardExpiry: document.getElementById('card-expiry').value,
+          cardCVV: document.getElementById('card-cvv').value
+        };
+      }
+      
+      try {
+        const button = document.querySelector('.place-order-btn');
+        button.disabled = true;
+        button.textContent = 'Processing Order...';
+        
+        const order = await api.createOrder(orderData);
+        
+        alert(`Order placed successfully!\nOrder Number: ${order.orderNumber}`);
+        cart.clearCart();
+        window.location.href = 'orders.html';
+      } catch (error) {
+        console.error('Checkout error:', error);
+        showError(error.message || 'Error placing order. Please try again.');
+        
+        const button = document.querySelector('.place-order-btn');
+        button.disabled = false;
+        button.textContent = 'Place Order';
+      }
+    }
+
+    function showError(message) {
+      const errorDiv = document.getElementById('error-message');
+      errorDiv.textContent = message;
+      errorDiv.classList.add('show');
+      
+      setTimeout(() => {
+        errorDiv.classList.remove('show');
+      }, 5000);
+    }
+
+    // Initialize
+    renderCartSummary();
+  </script>
+</body>
+</html>

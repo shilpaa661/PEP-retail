@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - PEP Auto Retail</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/chatbot-widget.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html">Products</a></li>
+        <li><a href="cart.html" class="active">Cart <span id="cart-count" class="badge">0</span></a></li>
+        <li><a href="orders.html">My Orders</a></li>
+        <li id="auth-nav">
+          <a href="login.html">Login</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Cart Section -->
+  <section class="cart-section">
+    <div class="container">
+      <h2>Shopping Cart</h2>
+      
+      <div id="empty-cart" class="empty-state" style="display: none;">
+        <h3>Your cart is empty</h3>
+        <p>Add some products to get started!</p>
+        <a href="products.html" class="btn btn-primary">Browse Products</a>
+      </div>
+
+      <div id="cart-content" class="cart-layout">
+        <!-- Cart Items -->
+        <div class="cart-items">
+          <div id="cart-items-list">
+            <!-- Cart items will be loaded here -->
+          </div>
+        </div>
+
+        <!-- Cart Summary -->
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (10%):</span>
+            <span id="cart-tax">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping:</span>
+            <span id="cart-shipping">$0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+          <button id="checkout-btn" class="btn btn-primary btn-block">Proceed to Checkout</button>
+          <a href="products.html" class="btn btn-secondary btn-block">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Checkout</h2>
+      <form id="checkout-form">
+        <h3>Shipping Address</h3>
+        <div class="form-group">
+          <label for="shipping-street">Street Address</label>
+          <input type="text" id="shipping-street" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shipping-city">City</label>
+            <input type="text" id="shipping-city" required>
+          </div>
+          <div class="form-group">
+            <label for="shipping-state">State</label>
+            <input type="text" id="shipping-state" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shipping-zip">ZIP Code</label>
+            <input type="text" id="shipping-zip" required>
+          </div>
+          <div class="form-group">
+            <label for="shipping-country">Country</label>
+            <input type="text" id="shipping-country" required>
+          </div>
+        </div>
+
+        <h3>Payment Method</h3>
+        <div class="form-group">
+          <select id="payment-method" required onchange="toggleCardFields()">
+            <option value="">Select Payment Method</option>
+            <option value="credit_card">Credit Card</option>
+            <option value="debit_card">Debit Card</option>
+            <option value="paypal">PayPal</option>
+            <option value="cash_on_delivery">Cash on Delivery</option>
+          </select>
+        </div>
+
+        <!-- Card Payment Fields (hidden by default) -->
+        <div id="card-fields" style="display: none; margin-top: 1rem;">
+          <!-- Test Card Info Banner -->
+          <div style="background: #e3f2fd; border: 1px solid #2196f3; border-radius: 4px; padding: 1rem; margin-bottom: 1rem;">
+            <h4 style="margin: 0 0 0.5rem 0; color: #1976d2; font-size: 0.95rem;">
+              🧪 Test Card Details (Development Mode)
+            </h4>
+            <div style="font-size: 0.85rem; color: #555; line-height: 1.6;">
+              <strong>Card Number:</strong> 4532 0151 1283 0366 (Visa)<br>
+              <strong>Expiry Date:</strong> 12/25<br>
+              <strong>CVV:</strong> 123<br>
+              <strong>Cardholder:</strong> Any name
+            </div>
+            <div style="margin-top: 0.5rem; padding: 0.5rem; background: #fff3cd; border-radius: 3px; font-size: 0.8rem; color: #856404;">
+              ⚠️ <strong>Note:</strong> Mock payment processor active. 95% success rate for testing.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="card-holder">Cardholder Name *</label>
+            <input type="text" id="card-holder" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label for="card-number">Card Number *</label>
+            <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19" 
+                   oninput="formatCardNumber(this)">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="card-expiry">Expiry Date *</label>
+              <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" 
+                     oninput="formatExpiry(this)">
+            </div>
+            <div class="form-group">
+              <label for="card-cvv">CVV *</label>
+              <input type="text" id="card-cvv" placeholder="123" maxlength="4" 
+                     oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="order-notes">Order Notes (Optional)</label>
+          <textarea id="order-notes" rows="3"></textarea>
+        </div>
+
+        <script>
+          function toggleCardFields() {
+            const paymentMethod = document.getElementById('payment-method').value;
+            const cardFields = document.getElementById('card-fields');
+            const isCardPayment = paymentMethod === 'credit_card' || paymentMethod === 'debit_card';
+            
+            if (cardFields) {
+              cardFields.style.display = isCardPayment ? 'block' : 'none';
+              
+              // Update required attribute
+              const cardInputs = cardFields.querySelectorAll('input');
+              cardInputs.forEach(input => {
+                input.required = isCardPayment;
+                if (!isCardPayment) {
+                  input.value = '';
+                }
+              });
+            }
+          }
+
+          function formatCardNumber(input) {
+            let value = input.value.replace(/\s/g, '');
+            value = value.replace(/[^0-9]/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            input.value = formattedValue;
+          }
+
+          function formatExpiry(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+              value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            input.value = value;
+          }
+        </script>
+
+        <button type="submit" class="btn btn-primary btn-block">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

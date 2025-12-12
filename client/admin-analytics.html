@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log Analytics - PEP Retail Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .analytics-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      margin: 2rem 0;
+    }
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .metric-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .metric-card .value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+    .metric-card .label {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+    .log-viewer {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.875rem;
+      max-height: 500px;
+      overflow-y: auto;
+      margin: 1rem 0;
+    }
+    .log-entry {
+      padding: 0.5rem;
+      border-bottom: 1px solid #333;
+      line-height: 1.6;
+    }
+    .log-entry:hover {
+      background: #2d2d2d;
+    }
+    .log-timestamp {
+      color: #4ec9b0;
+    }
+    .log-level-info { color: #569cd6; }
+    .log-level-warn { color: #dcdcaa; }
+    .log-level-error { color: #f48771; }
+    .log-level-success { color: #4ec9b0; }
+    .query-section {
+      margin: 2rem 0;
+    }
+    .query-input {
+      width: 100%;
+      min-height: 120px;
+      padding: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.875rem;
+      resize: vertical;
+    }
+    .preset-queries {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .preset-query {
+      padding: 1rem;
+      background: #f3f4f6;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-query:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .preset-query .title {
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 0.25rem;
+    }
+    .preset-query .desc {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    .chart-container {
+      margin: 2rem 0;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s;
+      margin-bottom: 1rem;
+    }
+    .back-button:hover {
+      background: #1d4ed8;
+    }
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail Admin</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="admin.html">Dashboard</a></li>
+        <li><a href="admin-products.html">Products</a></li>
+        <li><a href="admin-orders.html">Orders</a></li>
+        <li><a href="admin-customers.html">Customers</a></li>
+        <li><a href="admin-notifications.html">Notifications</a></li>
+        <li><a href="admin-analytics.html" class="active">Analytics</a></li>
+        <li><a href="index.html">Storefront</a></li>
+        <li id="admin-auth-nav">
+          <a href="#" id="admin-logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Log Analytics -->
+  <section class="admin-section">
+    <div class="container">
+      <!-- Back to Storefront Button -->
+      <a href="index.html" class="back-button">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to Storefront
+      </a>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+          <h2>📊 Log Analytics Dashboard</h2>
+          <p style="color: #6b7280; margin-top: 0.5rem;">
+            Powered by Azure Application Insights
+          </p>
+        </div>
+        <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metric-cards">
+        <div class="metric-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <div class="label">Total Requests</div>
+          <div class="value" id="total-requests">-</div>
+          <div class="label">Last 24 hours</div>
+        </div>
+        <div class="metric-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+          <div class="label">Errors</div>
+          <div class="value" id="total-errors">-</div>
+          <div class="label">Last 24 hours</div>
+        </div>
+        <div class="metric-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+          <div class="label">Avg Response Time</div>
+          <div class="value" id="avg-response">-</div>
+          <div class="label">Milliseconds</div>
+        </div>
+        <div class="metric-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+          <div class="label">Success Rate</div>
+          <div class="value" id="success-rate">-</div>
+          <div class="label">Percentage</div>
+        </div>
+      </div>
+
+      <!-- Preset Queries -->
+      <div class="analytics-container">
+        <h3>📋 Quick Queries</h3>
+        <div class="preset-queries">
+          <div class="preset-query" onclick="loadPresetQuery('errors')">
+            <div class="title">🔴 Recent Errors</div>
+            <div class="desc">View all errors from the last hour</div>
+          </div>
+          <div class="preset-query" onclick="loadPresetQuery('slow-requests')">
+            <div class="title">🐌 Slow Requests</div>
+            <div class="desc">Requests taking > 1 second</div>
+          </div>
+          <div class="preset-query" onclick="loadPresetQuery('api-calls')">
+            <div class="title">📡 API Calls</div>
+            <div class="desc">Recent API endpoint hits</div>
+          </div>
+          <div class="preset-query" onclick="loadPresetQuery('custom-events')">
+            <div class="title">⚡ Custom Events</div>
+            <div class="desc">Application events logged</div>
+          </div>
+          <div class="preset-query" onclick="loadPresetQuery('database')">
+            <div class="title">💾 Database Queries</div>
+            <div class="desc">MongoDB operations</div>
+          </div>
+          <div class="preset-query" onclick="loadPresetQuery('notifications')">
+            <div class="title">📱 Notifications</div>
+            <div class="desc">WhatsApp message events</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Query -->
+      <div class="analytics-container">
+        <h3>🔍 Custom Query</h3>
+        <p style="color: #6b7280; margin-bottom: 1rem;">
+          Write KQL (Kusto Query Language) queries to explore your logs
+        </p>
+        <div class="query-section">
+          <textarea id="custom-query" class="query-input" placeholder="Enter your KQL query here...
+Example:
+requests
+| where timestamp > ago(1h)
+| summarize count() by resultCode
+| order by count_ desc"></textarea>
+          <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+            <button id="run-query-btn" class="btn btn-primary">▶️ Run Query</button>
+            <button id="clear-query-btn" class="btn btn-secondary">🗑️ Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="analytics-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3>📄 Results</h3>
+          <button id="export-btn" class="btn btn-secondary" style="display: none;">💾 Export</button>
+        </div>
+        <div id="results-container">
+          <div style="text-align: center; padding: 3rem; color: #6b7280;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+            <p>Run a query to see results</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Logs -->
+      <div class="analytics-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3>📡 Live Application Logs</h3>
+          <div>
+            <button id="auto-scroll-btn" class="btn btn-sm btn-secondary">🔄 Auto-scroll: ON</button>
+            <button id="clear-logs-btn" class="btn btn-sm btn-secondary">🗑️ Clear</button>
+          </div>
+        </div>
+        <div class="log-viewer" id="live-logs">
+          <div class="log-entry">
+            <span class="log-timestamp">[2025-12-11 10:00:00]</span>
+            <span class="log-level-info">[INFO]</span>
+            Server started on port 5000
+          </div>
+        </div>
+      </div>
+
+      <!-- Azure Portal Link -->
+      <div class="analytics-container" style="background: #eff6ff; border: 2px solid #2563eb;">
+        <h3>☁️ View in Azure Portal</h3>
+        <p style="color: #1e40af; margin: 1rem 0;">
+          For advanced analytics, queries, and dashboards, visit Azure Application Insights:
+        </p>
+        <a href="https://portal.azure.com/#blade/Microsoft_Azure_Monitoring/AzureMonitoringBrowseBlade/applicationInsights" 
+           target="_blank" 
+           class="btn btn-primary"
+           style="display: inline-flex; align-items: center; gap: 0.5rem;">
+          <span>🚀 Open Azure Portal</span>
+        </a>
+        <p style="color: #6b7280; margin-top: 1rem; font-size: 0.875rem;">
+          Application ID: <code style="background: white; padding: 0.25rem 0.5rem; border-radius: 4px;">b147c937-f06f-4de4-adc6-bb8b487f025b</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Azure App Service Deployment Configuration
+# Deploy this microservice to Azure App Service
+
+# Application Settings for Azure App Service
+appSettings:
+  - name: WEBSITES_PORT
+    value: "3001"
+  - name: NODE_ENV
+    value: "production"
+  - name: PORT
+    value: "3001"
+  
+# Connection Strings (Configure in Azure Portal)
+connectionStrings:
+  - name: AZURE_COMMUNICATION_CONNECTION_STRING
+    value: "" # Set in Azure Portal
+    type: Custom
+  - name: AZURE_SERVICE_BUS_CONNECTION_STRING
+    value: "" # Set in Azure Portal
+    type: Custom
+
+# Runtime Configuration
+runtime:
+  name: node
+  version: "18-lts"
+
+# Startup Command
+startupCommand: "node server.js"
+
+# Health Check
+healthCheck:
+  path: "/api/health"
+  interval: 30
+  timeout: 3
+  unhealthyThreshold: 3
+
+# Scaling
+scale:
+  minInstances: 1
+  maxInstances: 5
+  rules:
+    - name: cpu-scaling
+      metric: CpuPercentage
+      threshold: 70
+      scaleUpAmount: 1
+      scaleDownAmount: 1

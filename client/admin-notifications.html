@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification Logs - PEP Retail Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .filters-section {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      margin: 2rem 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .stat-card .number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #2563eb;
+    }
+    .stat-card .label {
+      color: #6b7280;
+      margin-top: 0.5rem;
+    }
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .status-mock { background: #dbeafe; color: #1e40af; }
+    .status-sent { background: #fef3c7; color: #92400e; }
+    .status-delivered { background: #d1fae5; color: #065f46; }
+    .status-failed { background: #fee2e2; color: #991b1b; }
+    .log-details {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    .message-preview {
+      max-width: 400px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .modal-body {
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+    .detail-row {
+      display: flex;
+      padding: 0.75rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    .detail-label {
+      font-weight: 600;
+      min-width: 150px;
+      color: #374151;
+    }
+    .detail-value {
+      color: #6b7280;
+      flex: 1;
+      word-break: break-word;
+    }
+    .back-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: background 0.3s;
+      margin-bottom: 1rem;
+    }
+    .back-button:hover {
+      background: #1d4ed8;
+    }
+    .back-button svg {
+      width: 20px;
+      height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail Admin</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="admin.html">Dashboard</a></li>
+        <li><a href="admin-products.html">Products</a></li>
+        <li><a href="admin-orders.html">Orders</a></li>
+        <li><a href="admin-customers.html">Customers</a></li>
+        <li><a href="admin-notifications.html" class="active">Notifications</a></li>
+        <li><a href="index.html">Storefront</a></li>
+        <li id="admin-auth-nav">
+          <a href="#" id="admin-logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Notification Logs -->
+  <section class="admin-section">
+    <div class="container">
+      <!-- Back to Storefront Button -->
+      <a href="index.html" class="back-button">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+        </svg>
+        Back to Storefront
+      </a>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>📱 Notification Logs</h2>
+        <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="stats-cards" id="stats-cards">
+        <div class="stat-card">
+          <div class="number" id="total-count">0</div>
+          <div class="label">Total Messages</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="mock-count">0</div>
+          <div class="label">Mock (Dev)</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="delivered-count">0</div>
+          <div class="label">Delivered</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="failed-count">0</div>
+          <div class="label">Failed</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-section">
+        <div>
+          <label>Type:</label>
+          <select id="filter-type" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+            <option value="">All Types</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="sms">SMS</option>
+          </select>
+        </div>
+        <div>
+          <label>Status:</label>
+          <select id="filter-status" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+            <option value="">All Status</option>
+            <option value="mock">Mock</option>
+            <option value="sent">Sent</option>
+            <option value="delivered">Delivered</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+        <div>
+          <label>Recipient:</label>
+          <input type="text" id="filter-recipient" placeholder="Phone number..." style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+        </div>
+        <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+          <button id="apply-filters" class="btn btn-primary" style="flex: 1;">Apply</button>
+          <button id="clear-filters" class="btn btn-secondary" style="flex: 1;">Clear</button>
+        </div>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>Recipient</th>
+              <th>Title</th>
+              <th>Message</th>
+              <th>Status</th>
+              <th>Tracking ID</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="logs-table-body">
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 2rem;">
+                Loading notification logs...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div id="logs-pagination" class="pagination"></div>
+    </div>
+  </section>
+
+  <!-- Log Details Modal -->
+  <div id="details-modal" class="modal">
+    <div class="modal-content" style="max-width: 800px;">
+      <span class="close">&times;</span>
+      <h2>📱 Notification Details</h2>
+      <div class="modal-body" id="modal-details">
+        <!-- Details will be loaded here -->
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" id="close-modal-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-notifications.js"></script>
+</body>
+</html>

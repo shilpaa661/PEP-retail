@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customers - PEP Retail Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    .phone-input {
+      padding: 0.3rem;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 120px;
+    }
+    .btn-sm {
+      padding: 0.3rem 0.6rem;
+      font-size: 0.85rem;
+      margin-right: 0.3rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-edit {
+      background-color: #007bff;
+      color: white;
+    }
+    .btn-edit:hover {
+      background-color: #0056b3;
+    }
+    .btn-save {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-save:hover {
+      background-color: #218838;
+    }
+    .btn-cancel {
+      background-color: #dc3545;
+      color: white;
+    }
+    .btn-cancel:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail Admin</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="admin.html">Dashboard</a></li>
+        <li><a href="admin-products.html">Products</a></li>
+        <li><a href="admin-orders.html">Orders</a></li>
+        <li><a href="admin-customers.html" class="active">Customers</a></li>
+        <li><a href="index.html">Storefront</a></li>
+        <li id="admin-auth-nav">
+          <a href="#" id="admin-logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Customers Management -->
+  <section class="admin-section">
+    <div class="container">
+      <h2>Customers</h2>
+
+      <!-- Customers Table -->
+      <div class="table-container" style="margin-top: 2rem;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customers-table-body">
+            <!-- Customers will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div id="customers-pagination" class="pagination"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let currentPage = 1;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!auth.requireAuth(true)) return;
+      await loadCustomers();
+    });
+
+    async function loadCustomers(page = 1) {
+      try {
+        currentPage = page;
+        const data = await api.getCustomers({ page, limit: 20 });
+        renderCustomersTable(data.customers);
+        renderPagination(data.pagination);
+      } catch (error) {
+        console.error('Error loading customers:', error);
+        alert('Error loading customers');
+      }
+    }
+
+    function renderCustomersTable(customers) {
+      const tbody = document.getElementById('customers-table-body');
+      
+      if (customers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">No customers found</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = customers.map(customer => `
+        <tr>
+          <td><strong>${customer.firstName} ${customer.lastName}</strong></td>
+          <td>${customer.email}</td>
+          <td>
+            <span id="phone-${customer._id}" class="phone-display">${customer.phone || 'N/A'}</span>
+            <input type="text" id="phone-input-${customer._id}" class="phone-input" value="${customer.phone || ''}" style="display:none;" />
+          </td>
+          <td><span class="status-badge ${customer.isActive ? 'active' : 'inactive'}">${customer.isActive ? 'Active' : 'Inactive'}</span></td>
+          <td>${new Date(customer.createdAt).toLocaleDateString()}</td>
+          <td>
+            <button class="btn btn-sm btn-edit" onclick="editPhone('${customer._id}')" id="edit-btn-${customer._id}">
+              <span>✏️</span> Edit
+            </button>
+            <button class="btn btn-sm btn-save" onclick="savePhone('${customer._id}')" id="save-btn-${customer._id}" style="display:none;">
+              <span>💾</span> Save
+            </button>
+            <button class="btn btn-sm btn-cancel" onclick="cancelEdit('${customer._id}')" id="cancel-btn-${customer._id}" style="display:none;">
+              <span>❌</span> Cancel
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderPagination(pagination) {
+      const container = document.getElementById('customers-pagination');
+      
+      if (pagination.pages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+      
+      let html = '';
+      
+      if (pagination.page > 1) {
+        html += `<button class="page-btn" onclick="loadCustomers(${pagination.page - 1})">Previous</button>`;
+      }
+      
+      for (let i = 1; i <= pagination.pages; i++) {
+        if (i === pagination.page) {
+          html += `<button class="page-btn active">${i}</button>`;
+        } else if (i === 1 || i === pagination.pages || Math.abs(i - pagination.page) <= 2) {
+          html += `<button class="page-btn" onclick="loadCustomers(${i})">${i}</button>`;
+        }
+      }
+      
+      if (pagination.page < pagination.pages) {
+        html += `<button class="page-btn" onclick="loadCustomers(${pagination.page + 1})">Next</button>`;
+      }
+      
+      container.innerHTML = html;
+    }
+
+    function editPhone(customerId) {
+      // Hide display, show input
+      document.getElementById(`phone-${customerId}`).style.display = 'none';
+      document.getElementById(`phone-input-${customerId}`).style.display = 'inline-block';
+      
+      // Hide edit button, show save/cancel buttons
+      document.getElementById(`edit-btn-${customerId}`).style.display = 'none';
+      document.getElementById(`save-btn-${customerId}`).style.display = 'inline-block';
+      document.getElementById(`cancel-btn-${customerId}`).style.display = 'inline-block';
+      
+      // Focus on input
+      document.getElementById(`phone-input-${customerId}`).focus();
+    }
+
+    function cancelEdit(customerId) {
+      // Show display, hide input
+      document.getElementById(`phone-${customerId}`).style.display = 'inline';
+      document.getElementById(`phone-input-${customerId}`).style.display = 'none';
+      
+      // Show edit button, hide save/cancel buttons
+      document.getElementById(`edit-btn-${customerId}`).style.display = 'inline-block';
+      document.getElementById(`save-btn-${customerId}`).style.display = 'none';
+      document.getElementById(`cancel-btn-${customerId}`).style.display = 'none';
+    }
+
+    async function savePhone(customerId) {
+      try {
+        const newPhone = document.getElementById(`phone-input-${customerId}`).value.trim();
+        
+        // Update customer phone via API
+        const response = await fetch(`${api.baseUrl}/admin/customers/${customerId}/phone`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${auth.getToken()}`
+          },
+          body: JSON.stringify({ phone: newPhone })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to update phone number');
+        }
+
+        // Update display
+        document.getElementById(`phone-${customerId}`).textContent = newPhone || 'N/A';
+        
+        // Switch back to display mode
+        cancelEdit(customerId);
+        
+        alert('Phone number updated successfully!');
+      } catch (error) {
+        console.error('Error updating phone:', error);
+        alert('Error updating phone number. Please try again.');
+      }
+    }
+  </script>
+</body>
+</html>

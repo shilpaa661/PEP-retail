@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: pep-retail-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: pep-retail
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    networks:
+      - pep-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pep-retail-app
+    restart: unless-stopped
+    ports:
+      - "5000:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - MONGODB_URI=mongodb://admin:admin123@mongodb:27017/pep-retail?authSource=admin
+      - JWT_SECRET=your-jwt-secret-change-in-production
+      - SESSION_SECRET=your-session-secret-change-in-production
+      - ADMIN_EMAIL=admin@pepretail.com
+      - ADMIN_PASSWORD=Admin@123
+      - ENABLE_SEEDING=true
+    depends_on:
+      - mongodb
+    networks:
+      - pep-network
+    volumes:
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+
+  whatsapp-service:
+    build:
+      context: ./microservices/whatsapp-notification-service
+      dockerfile: Dockerfile
+    container_name: pep-whatsapp-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - API_KEY=your-api-key-change-in-production
+      - AZURE_COMMUNICATION_CONNECTION_STRING=
+      - AZURE_WHATSAPP_CHANNEL_ID=
+      - MAIN_APP_URL=http://app:8080
+    networks:
+      - pep-network
+
+networks:
+  pep-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Orders - PEP Retail Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <div class="nav-brand">
+        <h1>PEP Retail Admin</h1>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="admin.html">Dashboard</a></li>
+        <li><a href="admin-products.html">Products</a></li>
+        <li><a href="admin-orders.html" class="active">Orders</a></li>
+        <li><a href="admin-customers.html">Customers</a></li>
+        <li><a href="index.html">Storefront</a></li>
+        <li id="admin-auth-nav">
+          <a href="#" id="admin-logout">Logout</a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Orders Management -->
+  <section class="admin-section">
+    <div class="container">
+      <h2>Manage Orders</h2>
+
+      <!-- Filters -->
+      <div style="background: white; padding: 1.5rem; border-radius: 10px; margin: 2rem 0;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+          <div>
+            <label>Order Status:</label>
+            <select id="filter-status" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+              <option value="" selected>-- Select Order Status --</option>
+              <option value="pending">Pending</option>
+              <option value="processing">Processing</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label>Payment Status:</label>
+            <select id="filter-payment" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 5px;">
+              <option value="">All</option>
+              <option value="pending">Pending</option>
+              <option value="paid">Paid</option>
+              <option value="failed">Failed</option>
+              <option value="refunded">Refunded</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+            <button id="apply-filters" class="btn btn-primary">Apply Filters</button>
+            <button id="clear-filters" class="btn btn-secondary">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="table-container">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Order Status</th>
+              <th>Payment</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-table-body">
+            <!-- Orders will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+      
+      <div id="orders-pagination" class="pagination"></div>
+    </div>
+  </section>
+
+  <!-- Order Status Modal -->
+  <div id="status-modal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Update Order Status</h2>
+      <form id="status-form">
+        <input type="hidden" id="order-id">
+        
+        <div class="form-group">
+          <label for="order-status">Order Status</label>
+          <select id="order-status">
+            <option value="" disabled selected>-- Select Order Status --</option>
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="payment-status">Payment Status</label>
+          <select id="payment-status">
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="tracking-number">Tracking Number</label>
+          <input type="text" id="tracking-number">
+        </div>
+
+        <div class="form-group">
+          <label for="status-notes">Notes</label>
+          <textarea id="status-notes" rows="3"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Update Status</button>
+          <button type="button" class="btn btn-secondary" id="cancel-status-btn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 PEP Retail. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin-orders.js"></script>
+</body>
+</html>
