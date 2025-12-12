@@ -2,7 +2,7 @@
 
 ## Send Real WhatsApp Messages with Twilio
 
-Follow these steps to send actual WhatsApp messages to **+918978018084**:
+Follow these steps to send actual WhatsApp messages to **+919876543210**:
 
 ---
 
@@ -37,7 +37,7 @@ Since you're testing, use Twilio's WhatsApp Sandbox:
 3. You'll see:
    - **Twilio Sandbox Number**: `+1 415 523 8886`
    - **Join Code**: Something like `join <word>-<word>`
-4. **From your WhatsApp** (number: **+918978018084**):
+4. **From your WhatsApp** (number: **+919876543210**):
    - Send a WhatsApp message to: **+1 415 523 8886**
    - Message content: `join <word>-<word>` (use the exact code shown in console)
    - Example: `join butter-tree`
@@ -59,7 +59,7 @@ TWILIO_AUTH_TOKEN=your_auth_token_here
 TWILIO_WHATSAPP_NUMBER=whatsapp:+14155238886
 
 # Admin phone (already set)
-ADMIN_PHONE_NUMBERS=+918978018084
+ADMIN_PHONE_NUMBERS=+919876543210
 ```
 
 **Replace:**
@@ -82,7 +82,7 @@ npm start
 
 ## Step 6: Test WhatsApp Messages
 
-The server will automatically send a test message on startup to **+918978018084**.
+The server will automatically send a test message on startup to **+919876543210**.
 
 **You should receive:**
 ```
@@ -137,13 +137,13 @@ Environment: development
 
 ### Error: "Unable to create record"
 - Make sure you've joined the Twilio sandbox first
-- Send `join <code>` to +1 415 523 8886 from +918978018084
+- Send `join <code>` to +1 415 523 8886 from +919876543210
 
 ### Not receiving messages
-1. Check your WhatsApp is connected to **+918978018084**
+1. Check your WhatsApp is connected to **+919876543210**
 2. Verify you joined the sandbox (check for confirmation message)
 3. Check server logs for error messages
-4. Verify `ADMIN_PHONE_NUMBERS=+918978018084` in .env
+4. Verify `ADMIN_PHONE_NUMBERS=+919876543210` in .env
 
 ---
 
@@ -161,7 +161,7 @@ If Twilio doesn't work, you can use:
 
 - ✅ Twilio SDK installed
 - ✅ Service code created
-- ✅ Phone number configured: +918978018084
+- ✅ Phone number configured: +919876543210
 - ⏳ **Next**: Get Twilio credentials and update .env
 - ⏳ **Then**: Join WhatsApp sandbox
 - ⏳ **Finally**: Restart server and receive messages!

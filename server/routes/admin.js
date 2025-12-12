@@ -130,7 +130,7 @@ router.put('/customers/:customerId/phone', authMiddleware, adminMiddleware, asyn
 router.get('/whatsapp/status', authMiddleware, adminMiddleware, async (req, res) => {
   try {
     const mode = process.env.WHATSAPP_MODE || 'mock';
-    const recipient = process.env.ADMIN_PHONE_NUMBERS || '+918978018084';
+    const recipient = process.env.ADMIN_PHONE_NUMBERS || '+919876543210';
     
     let configured = false;
     if (mode === 'twilio') {
@@ -284,7 +284,7 @@ router.post('/notifications/low-stock', authMiddleware, adminMiddleware, async (
       lowStock: lowStockProducts.length,
       outOfStock: outOfStockProducts.length,
       mode: process.env.WHATSAPP_MODE || 'mock',
-      recipient: process.env.ADMIN_PHONE_NUMBERS || '+918978018084',
+      recipient: process.env.ADMIN_PHONE_NUMBERS || '+919876543210',
       results
     });
   } catch (error) {

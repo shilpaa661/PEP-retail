@@ -164,7 +164,7 @@ class TwilioWhatsAppService {
    * Send broadcast (to admin)
    */
   async sendBroadcast(title, message, data = {}) {
-    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+918978018084';
+    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+919876543210';
     return this.sendNotification(adminPhone, title, message, data);
   }
 
@@ -180,7 +180,7 @@ class TwilioWhatsAppService {
       `Threshold: ${process.env.STOCK_THRESHOLD || 10}\n\n` +
       `⚠️ Please reorder inventory!`;
     
-    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+918978018084';
+    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+919876543210';
     return this.sendNotification(adminPhone, title, message, {
       type: 'low_stock',
       productId: product._id.toString()
@@ -198,7 +198,7 @@ class TwilioWhatsAppService {
       `Stock: 0\n\n` +
       `🛑 Item unavailable for purchase!`;
     
-    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+918978018084';
+    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+919876543210';
     return this.sendNotification(adminPhone, title, message, {
       type: 'out_of_stock',
       productId: product._id.toString()
@@ -220,7 +220,7 @@ class TwilioWhatsAppService {
       message += `   SKU: ${product.sku}\n\n`;
     });
     
-    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+918978018084';
+    const adminPhone = process.env.ADMIN_PHONE_NUMBERS || '+919876543210';
     return this.sendNotification(adminPhone, title, message, {
       type: 'low_stock_summary',
       productCount: products.length

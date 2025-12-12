@@ -79,7 +79,7 @@ async function sendWhatsAppNotifications() {
   
   if (!choice) {
     // Send custom message
-    const phoneNumber = prompt('Enter phone number (with country code):\nExample: +918978018084');
+    const phoneNumber = prompt('Enter phone number (with country code):\nExample: +919876543210');
     if (!phoneNumber) return;
     
     const message = prompt('Enter your message:');
@@ -139,7 +139,7 @@ async function sendWhatsAppNotifications() {
         `${modeIcon} Mode: ${mode.toUpperCase()}\n\n` +
         `📦 Low Stock Products: ${data.lowStock}\n` +
         `🚨 Out of Stock: ${data.outOfStock}\n\n` +
-        `Check your WhatsApp: ${data.recipient || '+918978018084'}`
+        `Check your WhatsApp: ${data.recipient || '+919876543210'}`
       );
       
       loadNotifications(); // Refresh notifications list

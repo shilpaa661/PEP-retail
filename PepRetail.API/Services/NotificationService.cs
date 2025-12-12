@@ -147,7 +147,7 @@ public class TwilioWhatsAppService : INotificationService
             message += $"{i + 1}. {p.Name}\n   Stock: {p.Stock}\n   SKU: {p.SKU}\n\n";
         }
 
-        var adminPhone = _configuration["AdminPhoneNumbers"] ?? "+918978018084";
+        var adminPhone = _configuration["AdminPhoneNumbers"] ?? "+919876543210";
         var result = await SendNotificationAsync(
             adminPhone,
             "📊 Daily Stock Summary",

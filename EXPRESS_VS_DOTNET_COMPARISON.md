@@ -426,7 +426,7 @@ MONGODB_URI=mongodb://localhost:27017/pep-retail
 JWT_SECRET=your-secret-key
 TWILIO_ACCOUNT_SID=ACxxxxx
 TWILIO_AUTH_TOKEN=token123
-ADMIN_PHONE_NUMBERS=+918978018084
+ADMIN_PHONE_NUMBERS=+919876543210
 ```
 
 ```javascript
@@ -451,7 +451,7 @@ const jwtSecret = process.env.JWT_SECRET;
     "AccountSid": "ACxxxxx",
     "AuthToken": "token123"
   },
-  "AdminPhoneNumbers": "+918978018084"
+  "AdminPhoneNumbers": "+919876543210"
 }
 ```
 

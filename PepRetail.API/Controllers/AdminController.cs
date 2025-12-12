@@ -148,7 +148,7 @@ public class AdminController : ControllerBase
         try
         {
             var mode = _configuration["WhatsAppMode"] ?? "mock";
-            var recipient = _configuration["AdminPhoneNumbers"] ?? "+918978018084";
+            var recipient = _configuration["AdminPhoneNumbers"] ?? "+919876543210";
             var twilioNumber = _configuration["Twilio:WhatsAppNumber"];
 
             var configured = mode == "twilio"

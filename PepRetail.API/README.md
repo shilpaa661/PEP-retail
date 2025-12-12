@@ -107,7 +107,7 @@ Swagger UI available at: **http://localhost:5001/swagger**
     "AuthToken": "your-auth-token",
     "WhatsAppNumber": "whatsapp:+14155238886"
   },
-  "AdminPhoneNumbers": "+918978018084",
+  "AdminPhoneNumbers": "+919876543210",
   "WhatsAppMode": "mock"
 }
 ```
